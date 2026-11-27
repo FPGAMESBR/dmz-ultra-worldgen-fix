@@ -1,0 +1,128 @@
+package com.dmzultrafix;
+
+import com.dmzultrafix.mixin.DmzUltraFixMixinPlugin;
+
+/**
+ * Automated unit tests for DmzUltraFixHelpers pure classification logic,
+ * config defaults, and DmzUltraFixMixinPlugin cross-version gating (0.6.1 vs 0.7.0).
+ */
+public final class DmzUltraFixSelfTest {
+    private static int passed = 0;
+
+    private static void assertTrue(String label, boolean cond) {
+        if (!cond) {
+            throw new AssertionError("FAILED (expected true): " + label);
+        }
+        passed++;
+    }
+
+    private static void assertFalse(String label, boolean cond) {
+        if (cond) {
+            throw new AssertionError("FAILED (expected false): " + label);
+        }
+        passed++;
+    }
+
+    public static void main(String[] args) {
+        // 1. Hollow log path classification (Quark hollow logs)
+        assertTrue("quark hollow_oak_log", DmzUltraFixHelpers.isHollowLogPath("hollow_oak_log"));
+        assertTrue("quark hollow_birch_log", DmzUltraFixHelpers.isHollowLogPath("hollow_birch_log"));
+        assertTrue("quark hollow_cherry_log", DmzUltraFixHelpers.isHollowLogPath("hollow_cherry_log"));
+        assertTrue("quark hollow_acacia_log", DmzUltraFixHelpers.isHollowLogPath("hollow_acacia_log"));
+        assertFalse("normal oak_planks", DmzUltraFixHelpers.isHollowLogPath("oak_planks"));
+        assertFalse("stripped_oak_log", DmzUltraFixHelpers.isHollowLogPath("stripped_oak_log"));
+
+        // 2. Ore-like path classification (vanilla + AllTheOres + Mekanism + MysticalAgriculture + Powah)
+        assertTrue("copper_ore", DmzUltraFixHelpers.isOreLikePath("copper_ore"));
+        assertTrue("deepslate_tin_ore", DmzUltraFixHelpers.isOreLikePath("deepslate_tin_ore"));
+        assertTrue("inferium_ore", DmzUltraFixHelpers.isOreLikePath("inferium_ore"));
+        assertTrue("ore_tin", DmzUltraFixHelpers.isOreLikePath("ore_tin"));
+        assertTrue("uraninite_ore_dense", DmzUltraFixHelpers.isOreLikePath("uraninite_ore_dense"));
+        assertTrue("uraninite_ore_poor", DmzUltraFixHelpers.isOreLikePath("uraninite_ore_poor"));
+        assertTrue("thorium_ore", DmzUltraFixHelpers.isOreLikePath("thorium_ore"));
+        assertTrue("deepslate_ore_nickel", DmzUltraFixHelpers.isOreLikePath("deepslate_ore_nickel"));
+        assertTrue("noctis_rozuli_ore_natural", DmzUltraFixHelpers.isOreLikePath("noctis_rozuli_ore_natural"));
+        assertTrue("raw_osmium_block", DmzUltraFixHelpers.isOreLikePath("raw_osmium_block"));
+        assertFalse("cyan_terracotta", DmzUltraFixHelpers.isOreLikePath("cyan_terracotta"));
+        assertFalse("yellow_concrete", DmzUltraFixHelpers.isOreLikePath("yellow_concrete"));
+        assertFalse("quartz_block", DmzUltraFixHelpers.isOreLikePath("quartz_block"));
+
+        // 3. DMZ natural terrain vs built blocks (including 0.6 Beta Namek Exile Camp & Hell Prison terrain)
+        assertTrue("dmz rocky_stone", DmzUltraFixHelpers.isDmzNaturalTerrainPath("rocky_stone"));
+        assertTrue("dmz rocky_cobblestone", DmzUltraFixHelpers.isDmzNaturalTerrainPath("rocky_cobblestone"));
+        assertTrue("dmz namek_grass_block", DmzUltraFixHelpers.isDmzNaturalTerrainPath("namek_grass_block"));
+        assertTrue("dmz namek_dirt", DmzUltraFixHelpers.isDmzNaturalTerrainPath("namek_dirt"));
+        assertTrue("dmz namek_stone", DmzUltraFixHelpers.isDmzNaturalTerrainPath("namek_stone"));
+        assertTrue("dmz namek_deepslate", DmzUltraFixHelpers.isDmzNaturalTerrainPath("namek_deepslate"));
+        assertTrue("dmz hell_deepstone", DmzUltraFixHelpers.isDmzNaturalTerrainPath("hell_deepstone"));
+        assertTrue("dmz hell_ground", DmzUltraFixHelpers.isDmzNaturalTerrainPath("hell_ground"));
+        assertTrue("dmz hell_stone", DmzUltraFixHelpers.isDmzNaturalTerrainPath("hell_stone"));
+        assertTrue("dmz demon_rock", DmzUltraFixHelpers.isDmzNaturalTerrainPath("demon_rock"));
+        assertTrue("dmz demon_realm_crust", DmzUltraFixHelpers.isDmzNaturalTerrainPath("demon_realm_crust"));
+        assertTrue("dmz turquoise_rock", DmzUltraFixHelpers.isDmzNaturalTerrainPath("turquoise_rock"));
+        assertTrue("dmz raw filler namek_stone", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("namek_stone"));
+        assertTrue("dmz raw filler namek_deepslate", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("namek_deepslate"));
+        assertTrue("dmz raw filler hell_deepstone", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("hell_deepstone"));
+        assertTrue("dmz raw filler hell_stone", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("hell_stone"));
+        assertFalse("dmz raw filler namek_grass_block", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("namek_grass_block"));
+        assertFalse("dmz raw filler adobe_bricks", DmzUltraFixHelpers.isDmzRawUndergroundFillerPath("adobe_bricks"));
+        assertFalse("dmz stone_brick", DmzUltraFixHelpers.isDmzNaturalTerrainPath("rocky_stone_bricks"));
+        assertFalse("dmz stone_slab", DmzUltraFixHelpers.isDmzNaturalTerrainPath("rocky_stone_slab"));
+        assertFalse("dmz white_concrete", DmzUltraFixHelpers.isDmzNaturalTerrainPath("white_concrete"));
+        assertFalse("dmz lookout_tile", DmzUltraFixHelpers.isDmzNaturalTerrainPath("lookout_tile"));
+
+        // 4. Built-block safety guard (player builds / DMZ Sparking cities / farms must NEVER look natural)
+        assertTrue("white_concrete is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("white_concrete"));
+        assertTrue("oak_slab is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("oak_slab"));
+        assertTrue("stone_bricks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("stone_bricks"));
+        assertTrue("farmland is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("farmland"));
+        assertTrue("oak_planks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("oak_planks"));
+        assertFalse("cabbage_crop not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("cabbage_crop"));
+        assertFalse("white_aster_3 not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("white_aster_3"));
+        assertFalse("rocky_mountain_dwarf_sunflower_3 not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("rocky_mountain_dwarf_sunflower_3"));
+
+        // 5. Config defaults when ForgeConfigSpec is unbound (safe fallback)
+        assertTrue("config placeGround default true", DmzUltraFixConfig.isPlaceGroundCompatEnabled());
+        assertTrue("config persistentLeaves default true", DmzUltraFixConfig.isAcceptPersistentLeaves());
+        assertTrue("config moddedWildFlora default true", DmzUltraFixConfig.isAcceptModdedWildFlora());
+        assertTrue("config terralithGround default true", DmzUltraFixConfig.isAcceptTerralithAndModdedGround());
+        assertTrue("config expandTree default true", DmzUltraFixConfig.isExpandNaturalTreeDetection());
+        assertTrue("config ignoreWorldgen default true", DmzUltraFixConfig.isIgnoreWorldgenNaturalReplacements());
+        assertTrue("config skipUnderground default true", DmzUltraFixConfig.isSkipRecordingRawUndergroundFiller());
+        assertTrue("config preventDrops default true", DmzUltraFixConfig.isPreventNonPlayerDropsOnRestore());
+        assertTrue("config fixJjkSchool default true", DmzUltraFixConfig.isFixJjkSchoolPlaceCompat());
+        assertTrue("config fixQuincyChapel default true", DmzUltraFixConfig.isFixQuincyChapelCompat());
+        assertTrue("config fixFittedSites default true", DmzUltraFixConfig.isFixFittedSitesCompat());
+
+        // 6. Null safety on BlockState helpers
+        assertFalse("null naturalLeaves", DmzUltraFixHelpers.isExtendedNaturalLeaves(null));
+        assertFalse("null vegetation", DmzUltraFixHelpers.isExtendedWildVegetation(null));
+        assertFalse("null soft", DmzUltraFixHelpers.isExtendedSoft(null));
+        assertFalse("null aquatic", DmzUltraFixHelpers.isExtendedAquaticLiquid(null));
+        assertFalse("null natural", DmzUltraFixHelpers.isExtendedNaturalGround(null));
+        assertFalse("null rawUnderground", DmzUltraFixHelpers.isRawUndergroundFiller(null));
+        assertFalse("null worldgenReplacement", DmzUltraFixHelpers.isNaturalWorldgenReplacement(null, null));
+        assertTrue("null neverDrop", DmzUltraFixHelpers.isNeverDropNaturalBlock(null));
+
+        // 7. Cross-version IMixinConfigPlugin safety checks
+        DmzUltraFixMixinPlugin plugin = new DmzUltraFixMixinPlugin();
+        assertFalse("plugin rejects null target", plugin.shouldApplyMixin(null, "com.dmzultrafix.mixin.SchoolPlaceMixin"));
+        assertFalse("plugin rejects empty target", plugin.shouldApplyMixin("", "com.dmzultrafix.mixin.SchoolPlaceMixin"));
+        assertFalse("plugin rejects nonexistent class", plugin.shouldApplyMixin("com.dmzultra.nonexistent.FakeTarget", "com.dmzultrafix.mixin.FakeMixin"));
+
+        String mode = args.length >= 2 && "--mode".equals(args[0]) ? args[1] : "";
+        if ("0.6.1".equals(mode) || "0.7.0".equals(mode)) {
+            assertTrue("[" + mode + "] PlaceGround present", plugin.shouldApplyMixin("com.dmzultra.r3.bleachworld.places.PlaceGround", "com.dmzultrafix.mixin.PlaceGroundMixin"));
+            assertTrue("[" + mode + "] StructureGuard present", plugin.shouldApplyMixin("com.dmzultra.structures.StructureGuard", "com.dmzultrafix.mixin.StructureGuardMixin"));
+            assertTrue("[" + mode + "] FittedSites present", plugin.shouldApplyMixin("com.dmzultra.structures.FittedSites", "com.dmzultrafix.mixin.FittedSitesMixin"));
+            assertTrue("[" + mode + "] QuincyChapel present", plugin.shouldApplyMixin("com.dmzultra.r3.quincy.chapel.QuincyChapel", "com.dmzultrafix.mixin.QuincyChapelMixin"));
+            if ("0.6.1".equals(mode)) {
+                assertFalse("[0.6.1] SchoolPlace cleanly skipped", plugin.shouldApplyMixin("com.dmzultra.jjk.school.place.SchoolPlace", "com.dmzultrafix.mixin.SchoolPlaceMixin"));
+            } else {
+                assertTrue("[0.7.0] SchoolPlace active", plugin.shouldApplyMixin("com.dmzultra.jjk.school.place.SchoolPlace", "com.dmzultrafix.mixin.SchoolPlaceMixin"));
+            }
+        }
+
+        System.out.println("ALL " + passed + " UNIT ASSERTIONS PASSED!" + (mode.isEmpty() ? "" : " (mode=" + mode + ")"));
+    }
+}

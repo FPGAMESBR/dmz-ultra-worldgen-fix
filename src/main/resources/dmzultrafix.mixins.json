@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.dmzultrafix.mixin",
+  "plugin": "com.dmzultrafix.mixin.DmzUltraFixMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PlaceGroundMixin",
+    "StructureGuardMixin",
+    "FittedSitesMixin",
+    "QuincyChapelMixin",
+    "SchoolPlaceMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

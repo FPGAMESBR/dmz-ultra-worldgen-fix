@@ -1,0 +1,19 @@
+build/
+out/
+test_out/
+*.jar
+*.class
+*.log
+*_args.txt
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Legacy local build scripts superseded by portable build.py
+build_and_test.py
+build_v2_06beta.py
+build_v110.py

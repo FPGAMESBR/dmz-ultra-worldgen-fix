@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="dmzultrafix"
+version="1.1.0"
+displayName="DMZ Ultra WorldGen Fix"
+authors="FPGAMESBR"
+description='''Universal worldgen compatibility fix for DMZ Ultra (0.5+, 0.6.1 & 0.7.0+) on Minecraft Forge 1.20.1:
+1. Expands PlaceGround ([bleach.places]: Karakura Town, Karakura High, etc.), QuincyChapel, FittedSites, and Tokyo Jujutsu High (SchoolPlace on 0.7.0+) to recognize Terralith persistent leaves, Terralith surface blocks, waterlogged aquatic plants, and modded wild flora/terrain while protecting player builds and farms.
+2. Complements StructureGuard so caves, geodes, Ancient Cities, Create/Quark stones, untagged modded ores, and DMZ planet terrain are never needlessly overwritten or dropped as items/XP.'''
+
+[[dependencies.dmzultrafix]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.dmzultrafix]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.dmzultrafix]]
+    modId="dmzultra"
+    mandatory=true
+    versionRange="[0.5,)"
+    ordering="AFTER"
+    side="BOTH"
