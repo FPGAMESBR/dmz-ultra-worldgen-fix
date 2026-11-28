@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    { "id": "biomesoplenty:aspen_glade", "required": false },
     { "id": "biomesoplenty:auroral_garden", "required": false },
     { "id": "biomesoplenty:clover_patch", "required": false },
     { "id": "biomesoplenty:coniferous_forest", "required": false },
@@ -9,6 +10,7 @@
     { "id": "biomesoplenty:forested_field", "required": false },
     { "id": "biomesoplenty:grassland", "required": false },
     { "id": "biomesoplenty:highland", "required": false },
+    { "id": "biomesoplenty:jacaranda_glade", "required": false },
     { "id": "biomesoplenty:lavender_field", "required": false },
     { "id": "biomesoplenty:lavender_forest", "required": false },
     { "id": "biomesoplenty:lush_savanna", "required": false },

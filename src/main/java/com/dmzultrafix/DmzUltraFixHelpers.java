@@ -957,6 +957,8 @@ public final class DmzUltraFixHelpers {
             return true;
         }
         return path.endsWith("_leaves")
+                || path.endsWith("_leaf_pile")
+                || path.endsWith("_leaf_litter")
                 || path.endsWith("_sapling")
                 || path.endsWith("_grass")
                 || path.endsWith("_grass_plant")
@@ -987,7 +989,9 @@ public final class DmzUltraFixHelpers {
         if (path == null || looksLikeBuiltBlockPath(path)) {
             return false;
         }
-        return BOP_SOFT_PATHS.contains(path);
+        return BOP_SOFT_PATHS.contains(path)
+                || path.endsWith("_leaf_pile")
+                || path.endsWith("_leaf_litter");
     }
 
     public static boolean isBopAquaticPath(String path) {

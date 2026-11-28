@@ -133,6 +133,10 @@ public final class DmzUltraFixSelfTest {
         assertFalse("bop flora rejects potted_marigold", DmzUltraFixHelpers.isBopWildFloraPath("potted_marigold"));
         assertFalse("bop flora rejects pine_shelf", DmzUltraFixHelpers.isBopWildFloraPath("pine_shelf"));
 
+        assertTrue("bop flora orange_maple_leaf_pile (19.0.0.96)", DmzUltraFixHelpers.isBopWildFloraPath("orange_maple_leaf_pile"));
+        assertTrue("bop flora red_maple_leaf_pile (19.0.0.96)", DmzUltraFixHelpers.isBopWildFloraPath("red_maple_leaf_pile"));
+        assertTrue("bop flora yellow_maple_leaf_pile (19.0.0.96)", DmzUltraFixHelpers.isBopWildFloraPath("yellow_maple_leaf_pile"));
+        assertTrue("bop soft red_maple_leaf_pile (19.0.0.96)", DmzUltraFixHelpers.isBopSoftPath("red_maple_leaf_pile"));
         assertTrue("bop soft glowing_moss_carpet", DmzUltraFixHelpers.isBopSoftPath("glowing_moss_carpet"));
         assertTrue("bop soft maple_leaf_litter", DmzUltraFixHelpers.isBopSoftPath("maple_leaf_litter"));
         assertTrue("bop soft willow_vine", DmzUltraFixHelpers.isBopSoftPath("willow_vine"));
