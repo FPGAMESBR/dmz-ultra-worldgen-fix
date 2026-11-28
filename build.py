@@ -106,7 +106,7 @@ def compile_main(cp):
             if f.endswith(".java"):
                 srcs.append(os.path.join(root, f))
     cmd = [JAVAC, "--release", "17", "-Xlint:deprecation", "-proc:none", "-cp", os.pathsep.join(cp), "-d", out_dir] + srcs
-    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.0)...")
+    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.1)...")
     r = subprocess.run(cmd, capture_output=True, text=True, creationflags=CNW)
     if r.stdout:
         print(r.stdout)
@@ -121,14 +121,14 @@ def compile_main(cp):
 def package_jar(classes_dir):
     libs_dir = os.path.join(PROJ, "build", "libs")
     os.makedirs(libs_dir, exist_ok=True)
-    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.0.jar")
+    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.1.jar")
     manifest = (
         "Manifest-Version: 1.0\r\n"
         "Specification-Title: dmzultrafix\r\n"
         "Specification-Vendor: FPGAMESBR\r\n"
         "Specification-Version: 1\r\n"
         "Implementation-Title: DMZ Ultra WorldGen Fix\r\n"
-        "Implementation-Version: 1.1.0\r\n"
+        "Implementation-Version: 1.1.1\r\n"
         "Implementation-Vendor: FPGAMESBR\r\n"
         "MixinConfigs: dmzultrafix.mixins.json\r\n"
         "Created-By: 17 (Oracle Corporation)\r\n"
@@ -165,12 +165,18 @@ def verify_jar_structure_and_targets(jar_path):
         names = set(zf.namelist())
         mx = json.loads(zf.read("dmzultrafix.mixins.json").decode("utf-8"))
         toml = zf.read("META-INF/mods.toml").decode("utf-8")
-        assert 'version="1.1.0"' in toml
+        assert 'version="1.1.1"' in toml
         assert 'versionRange="[0.5,)"' in toml
         assert mx["plugin"] == "com.dmzultrafix.mixin.DmzUltraFixMixinPlugin"
         assert (mx["plugin"].replace(".", "/") + ".class") in names
         for cls in mx["mixins"]:
             assert (mx["package"].replace(".", "/") + "/" + cls + ".class") in names
+        cc_tag_path = "data/dmzultra/tags/worldgen/biome/has_structure/capsule_corp.json"
+        assert cc_tag_path in names, f"Missing {cc_tag_path} in JAR!"
+        cc_tag = json.loads(zf.read(cc_tag_path).decode("utf-8"))
+        assert cc_tag.get("replace") is False
+        assert len(cc_tag.get("values", [])) >= 40
+        assert all(isinstance(v, dict) and v.get("required") is False for v in cc_tag["values"])
 
     common_checks = {
         "com.dmzultra.r3.bleachworld.places.PlaceGround": [
@@ -266,4 +272,4 @@ if __name__ == "__main__":
     jar = package_jar(classes)
     verify_jar_structure_and_targets(jar)
     run_tests(base_cp, jar)
-    print("\nv1.1.0 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")
+    print("\nv1.1.1 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")

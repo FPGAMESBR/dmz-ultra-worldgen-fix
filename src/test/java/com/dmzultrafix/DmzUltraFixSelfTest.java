@@ -71,15 +71,76 @@ public final class DmzUltraFixSelfTest {
         assertFalse("dmz white_concrete", DmzUltraFixHelpers.isDmzNaturalTerrainPath("white_concrete"));
         assertFalse("dmz lookout_tile", DmzUltraFixHelpers.isDmzNaturalTerrainPath("lookout_tile"));
 
-        // 4. Built-block safety guard (player builds / DMZ Sparking cities / farms must NEVER look natural)
+        // 4. Built-block safety guard (player builds / DMZ Sparking cities / farms / BOP built blocks must NEVER look natural)
         assertTrue("white_concrete is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("white_concrete"));
         assertTrue("oak_slab is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("oak_slab"));
         assertTrue("stone_bricks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("stone_bricks"));
         assertTrue("farmland is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("farmland"));
         assertTrue("oak_planks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("oak_planks"));
+        assertTrue("bop fir_planks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("fir_planks"));
+        assertTrue("bop pine_shelf is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("pine_shelf"));
+        assertTrue("bop empyreal_sign is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("empyreal_sign"));
+        assertTrue("bop redwood_wood is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("redwood_wood"));
+        assertTrue("bop stripped_maple_log is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("stripped_maple_log"));
+        assertTrue("bop potted_rose is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("potted_rose"));
+        assertTrue("bop brimstone_bricks is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("brimstone_bricks"));
+        assertTrue("bop polished_orpiment is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("polished_orpiment"));
+        assertTrue("bop cut_white_sandstone is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("cut_white_sandstone"));
+        assertTrue("bop smooth_black_sandstone is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("smooth_black_sandstone"));
+        assertTrue("red_carpet is built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("red_carpet"));
+        assertFalse("glowing_moss_carpet not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("glowing_moss_carpet"));
         assertFalse("cabbage_crop not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("cabbage_crop"));
         assertFalse("white_aster_3 not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("white_aster_3"));
         assertFalse("rocky_mountain_dwarf_sunflower_3 not built", DmzUltraFixHelpers.looksLikeBuiltBlockPath("rocky_mountain_dwarf_sunflower_3"));
+
+        // 4b. Biomes O' Plenty support (both 18.x release AND 19.x / 26.x backport blocks)
+        assertTrue("bop ground white_sand", DmzUltraFixHelpers.isBopNaturalGroundPath("white_sand"));
+        assertTrue("bop ground black_sand", DmzUltraFixHelpers.isBopNaturalGroundPath("black_sand"));
+        assertTrue("bop ground orange_sand", DmzUltraFixHelpers.isBopNaturalGroundPath("orange_sand"));
+        assertTrue("bop ground mossy_black_sand", DmzUltraFixHelpers.isBopNaturalGroundPath("mossy_black_sand"));
+        assertTrue("bop ground origin_grass_block", DmzUltraFixHelpers.isBopNaturalGroundPath("origin_grass_block"));
+        assertTrue("bop ground glowing_moss_block", DmzUltraFixHelpers.isBopNaturalGroundPath("glowing_moss_block"));
+        assertTrue("bop ground dried_salt", DmzUltraFixHelpers.isBopNaturalGroundPath("dried_salt"));
+        assertTrue("bop ground brimstone", DmzUltraFixHelpers.isBopNaturalGroundPath("brimstone"));
+        assertTrue("bop ground thermal_calcite (backport)", DmzUltraFixHelpers.isBopNaturalGroundPath("thermal_calcite"));
+        assertTrue("bop ground orpiment (backport)", DmzUltraFixHelpers.isBopNaturalGroundPath("orpiment"));
+        assertTrue("bop ground sphalerite (backport)", DmzUltraFixHelpers.isBopNaturalGroundPath("sphalerite"));
+        assertTrue("bop ground algal_end_stone (backport)", DmzUltraFixHelpers.isBopNaturalGroundPath("algal_end_stone"));
+        assertFalse("bop ground rejects brimstone_bricks", DmzUltraFixHelpers.isBopNaturalGroundPath("brimstone_bricks"));
+        assertFalse("bop ground rejects polished_sphalerite", DmzUltraFixHelpers.isBopNaturalGroundPath("polished_sphalerite"));
+        assertTrue("bop filler brimstone", DmzUltraFixHelpers.isBopRawUndergroundFillerPath("brimstone"));
+        assertTrue("bop filler sphalerite", DmzUltraFixHelpers.isBopRawUndergroundFillerPath("sphalerite"));
+        assertFalse("bop filler rejects origin_grass_block", DmzUltraFixHelpers.isBopRawUndergroundFillerPath("origin_grass_block"));
+
+        assertTrue("bop flora bramble", DmzUltraFixHelpers.isBopWildFloraPath("bramble"));
+        assertTrue("bop flora bramble_leaves", DmzUltraFixHelpers.isBopWildFloraPath("bramble_leaves"));
+        assertTrue("bop flora dead_branch", DmzUltraFixHelpers.isBopWildFloraPath("dead_branch"));
+        assertTrue("bop flora barley", DmzUltraFixHelpers.isBopWildFloraPath("barley"));
+        assertTrue("bop flora cattail", DmzUltraFixHelpers.isBopWildFloraPath("cattail"));
+        assertTrue("bop flora reed", DmzUltraFixHelpers.isBopWildFloraPath("reed"));
+        assertTrue("bop flora huge_clover_petal", DmzUltraFixHelpers.isBopWildFloraPath("huge_clover_petal"));
+        assertTrue("bop flora glowing_moss_carpet", DmzUltraFixHelpers.isBopWildFloraPath("glowing_moss_carpet"));
+        assertTrue("bop flora toadstool_block", DmzUltraFixHelpers.isBopWildFloraPath("toadstool_block"));
+        assertTrue("bop flora pine_leaves (backport)", DmzUltraFixHelpers.isBopWildFloraPath("pine_leaves"));
+        assertTrue("bop flora empyreal_leaves (backport)", DmzUltraFixHelpers.isBopWildFloraPath("empyreal_leaves"));
+        assertTrue("bop flora maple_leaf_litter (backport)", DmzUltraFixHelpers.isBopWildFloraPath("maple_leaf_litter"));
+        assertTrue("bop flora white_flower_petal_block (backport)", DmzUltraFixHelpers.isBopWildFloraPath("white_flower_petal_block"));
+        assertTrue("bop flora endbloom (backport)", DmzUltraFixHelpers.isBopWildFloraPath("endbloom"));
+        assertTrue("bop flora lavender", DmzUltraFixHelpers.isBopWildFloraPath("lavender"));
+        assertTrue("bop flora marigold (backport)", DmzUltraFixHelpers.isBopWildFloraPath("marigold"));
+        assertTrue("bop flora purple_wildflowers (backport)", DmzUltraFixHelpers.isBopWildFloraPath("purple_wildflowers"));
+        assertFalse("bop flora rejects fir_planks", DmzUltraFixHelpers.isBopWildFloraPath("fir_planks"));
+        assertFalse("bop flora rejects potted_marigold", DmzUltraFixHelpers.isBopWildFloraPath("potted_marigold"));
+        assertFalse("bop flora rejects pine_shelf", DmzUltraFixHelpers.isBopWildFloraPath("pine_shelf"));
+
+        assertTrue("bop soft glowing_moss_carpet", DmzUltraFixHelpers.isBopSoftPath("glowing_moss_carpet"));
+        assertTrue("bop soft maple_leaf_litter", DmzUltraFixHelpers.isBopSoftPath("maple_leaf_litter"));
+        assertTrue("bop soft willow_vine", DmzUltraFixHelpers.isBopSoftPath("willow_vine"));
+        assertTrue("bop soft spanish_moss", DmzUltraFixHelpers.isBopSoftPath("spanish_moss"));
+        assertTrue("bop aquatic reed", DmzUltraFixHelpers.isBopAquaticPath("reed"));
+        assertTrue("bop aquatic cattail", DmzUltraFixHelpers.isBopAquaticPath("cattail"));
+        assertTrue("bop aquatic huge_lily_pad", DmzUltraFixHelpers.isBopAquaticPath("huge_lily_pad"));
+        assertTrue("bop aquatic sea_oats", DmzUltraFixHelpers.isBopAquaticPath("sea_oats"));
 
         // 5. Config defaults when ForgeConfigSpec is unbound (safe fallback)
         assertTrue("config placeGround default true", DmzUltraFixConfig.isPlaceGroundCompatEnabled());

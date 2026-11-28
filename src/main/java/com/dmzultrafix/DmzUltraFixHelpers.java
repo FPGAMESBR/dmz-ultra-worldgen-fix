@@ -357,6 +357,9 @@ public final class DmzUltraFixHelpers {
                     && !path.contains("geyserite")) {
                 return true;
             }
+            if ("biomesoplenty".equals(ns) && isBopWildFloraPath(path)) {
+                return true;
+            }
         }
         return false;
     }
@@ -377,9 +380,14 @@ public final class DmzUltraFixHelpers {
             return true;
         }
         ResourceLocation id = blockId(state);
-        if (id != null && "minecraft".equals(id.m_135827_())) {
+        if (id != null) {
+            String ns = id.m_135827_();
             String path = id.m_135815_();
-            if ("moss_carpet".equals(path) || "powder_snow".equals(path) || "vine".equals(path) || "glow_lichen".equals(path) || "sculk_vein".equals(path)) {
+            if ("minecraft".equals(ns)) {
+                if ("moss_carpet".equals(path) || "powder_snow".equals(path) || "vine".equals(path) || "glow_lichen".equals(path) || "sculk_vein".equals(path)) {
+                    return true;
+                }
+            } else if ("biomesoplenty".equals(ns) && isBopSoftPath(path)) {
                 return true;
             }
         }
@@ -394,9 +402,9 @@ public final class DmzUltraFixHelpers {
             return false;
         }
         Block block = state.m_60734_();
-        // Underwater/waterlogged natural plants, roots, dripleaves (Terralith swamps/rivers), and leaves.
+        // Underwater/waterlogged natural plants, roots, dripleaves (Terralith/BOP swamps & rivers), and leaves.
         // Excludes waterlogged chests, stairs, slabs, fences, trapdoors, and doors so underwater player builds stay BUILT.
-        return block instanceof SeagrassBlock
+        if (block instanceof SeagrassBlock
                 || block instanceof TallSeagrassBlock
                 || block instanceof KelpBlock
                 || block instanceof KelpPlantBlock
@@ -412,7 +420,11 @@ public final class DmzUltraFixHelpers {
                 || block instanceof HangingRootsBlock
                 || block instanceof PointedDripstoneBlock
                 || state.m_204336_(BlockTags.f_13035_)
-                || state.m_204336_(BlockTags.f_13041_);
+                || state.m_204336_(BlockTags.f_13041_)) {
+            return true;
+        }
+        ResourceLocation id = blockId(state);
+        return id != null && "biomesoplenty".equals(id.m_135827_()) && isBopAquaticPath(id.m_135815_());
     }
 
     public static boolean isExtendedNaturalGround(BlockState state) {
@@ -484,6 +496,9 @@ public final class DmzUltraFixHelpers {
         if ("dragonminez".equals(ns)) {
             return isDmzNaturalTerrainPath(path);
         }
+        if ("biomesoplenty".equals(ns)) {
+            return isBopNaturalGroundPath(path);
+        }
         return false;
     }
 
@@ -528,6 +543,10 @@ public final class DmzUltraFixHelpers {
             }
             BlockState s = level.m_8055_(p);
             if (s.m_204336_(BlockTags.f_13035_) || s.m_60734_() instanceof LeavesBlock) {
+                return true;
+            }
+            ResourceLocation sid = blockId(s);
+            if (sid != null && "biomesoplenty".equals(sid.m_135827_()) && "dead_branch".equals(sid.m_135815_())) {
                 return true;
             }
         }
@@ -594,6 +613,9 @@ public final class DmzUltraFixHelpers {
         if ("dragonminez".equals(ns) && isDmzRawUndergroundFillerPath(path)) {
             return true;
         }
+        if ("biomesoplenty".equals(ns) && isBopRawUndergroundFillerPath(path)) {
+            return true;
+        }
         return MODDED_NATURAL_STONES.contains(ns + ":" + path)
                 || state.m_204336_(Tags.Blocks.ORES)
                 || isOreLikePath(path);
@@ -643,6 +665,9 @@ public final class DmzUltraFixHelpers {
         if ("dragonminez".equals(ns) && isDmzNaturalTerrainPath(path)) {
             return true;
         }
+        if ("biomesoplenty".equals(ns) && (isBopNaturalGroundPath(path) || isBopWildFloraPath(path))) {
+            return true;
+        }
         return isOreLikePath(path) || MODDED_NATURAL_STONES.contains(ns + ":" + path);
     }
 
@@ -658,6 +683,9 @@ public final class DmzUltraFixHelpers {
             return RECORDED_NATURAL_TERRAIN_MINECRAFT_PATHS.contains(id.m_135815_());
         }
         if ("dragonminez".equals(id.m_135827_()) && isDmzNaturalTerrainPath(id.m_135815_())) {
+            return true;
+        }
+        if ("biomesoplenty".equals(id.m_135827_()) && isBopNaturalGroundPath(id.m_135815_())) {
             return true;
         }
         return MODDED_NATURAL_STONES.contains(id.m_135827_() + ":" + id.m_135815_());
@@ -699,6 +727,9 @@ public final class DmzUltraFixHelpers {
             return POST_GEN_FEATURE_MINECRAFT_PATHS.contains(path);
         }
         if ("dragonminez".equals(ns) && isDmzNaturalTerrainPath(path)) {
+            return true;
+        }
+        if ("biomesoplenty".equals(ns) && (isBopNaturalGroundPath(path) || isBopWildFloraPath(path) || isBopSoftPath(path))) {
             return true;
         }
         if (MODDED_NATURAL_STONES.contains(ns + ":" + path) || isOreLikePath(path)) {
@@ -769,6 +800,203 @@ public final class DmzUltraFixHelpers {
                 || path.endsWith("_crust");
     }
 
+    private static final Set<String> BOP_NATURAL_GROUND_PATHS = Set.of(
+            "white_sand",
+            "orange_sand",
+            "black_sand",
+            "mossy_black_sand",
+            "white_sandstone",
+            "orange_sandstone",
+            "black_sandstone",
+            "origin_grass_block",
+            "glowing_moss_block",
+            "dried_salt",
+            "thermal_calcite",
+            "thermal_calcite_vent",
+            "brimstone",
+            "orpiment",
+            "sphalerite",
+            "potent_sphalerite",
+            "rose_quartz_block",
+            "flesh",
+            "porous_flesh",
+            "algal_end_stone",
+            "unmapped_end_stone",
+            "null_end_stone",
+            "null_block",
+            "anomaly"
+    );
+
+    private static final Set<String> BOP_RAW_UNDERGROUND_FILLER_PATHS = Set.of(
+            "brimstone",
+            "orpiment",
+            "sphalerite",
+            "potent_sphalerite",
+            "dried_salt",
+            "thermal_calcite",
+            "flesh",
+            "porous_flesh",
+            "rose_quartz_block",
+            "algal_end_stone",
+            "unmapped_end_stone",
+            "null_end_stone"
+    );
+
+    private static final Set<String> BOP_WILD_FLORA_EXACT_PATHS = Set.of(
+            "barley",
+            "barnacles",
+            "blue_hydrangea",
+            "bramble",
+            "burning_blossom",
+            "bush",
+            "cattail",
+            "clover",
+            "dead_branch",
+            "endbloom",
+            "enderphyte",
+            "eyebulb",
+            "flower_bud",
+            "flower_stem",
+            "glowflower",
+            "glowshroom",
+            "glowshroom_block",
+            "goldenrod",
+            "hair",
+            "huge_clover_petal",
+            "huge_lily_pad",
+            "icy_iris",
+            "lavender",
+            "lumaloop",
+            "lumaloop_plant",
+            "maple_leaf_litter",
+            "marigold",
+            "null_plant",
+            "orange_cosmos",
+            "origin_dandelion",
+            "origin_rose",
+            "pink_daffodil",
+            "pink_hibiscus",
+            "pus_bubble",
+            "reed",
+            "rose",
+            "sea_oats",
+            "spider_egg",
+            "sprout",
+            "tiny_cactus",
+            "toadstool",
+            "toadstool_block",
+            "tundra_shrub",
+            "violet",
+            "watergrass",
+            "waterlily",
+            "webbing",
+            "wildflower",
+            "wilted_lily",
+            "wispjelly"
+    );
+
+    private static final Set<String> BOP_SOFT_PATHS = Set.of(
+            "glowing_moss_carpet",
+            "maple_leaf_litter",
+            "clover",
+            "white_petals",
+            "webbing",
+            "stringy_cobweb",
+            "hanging_cobweb",
+            "hanging_cobweb_strand",
+            "spanish_moss",
+            "spanish_moss_plant",
+            "willow_vine",
+            "glowworm_silk",
+            "glowworm_silk_strand",
+            "flesh_tendons",
+            "flesh_tendons_strand",
+            "dead_branch",
+            "bramble",
+            "hair"
+    );
+
+    private static final Set<String> BOP_AQUATIC_PATHS = Set.of(
+            "reed",
+            "cattail",
+            "watergrass",
+            "waterlily",
+            "huge_lily_pad",
+            "barnacles",
+            "sea_oats",
+            "wispjelly"
+    );
+
+    /**
+     * Natural surface/terrain ground blocks from Biomes O' Plenty (both 1.20.1 18.x release
+     * and newer 19.x / 26.x backport additions), excluding all player-built blocks.
+     */
+    public static boolean isBopNaturalGroundPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        return BOP_NATURAL_GROUND_PATHS.contains(path);
+    }
+
+    public static boolean isBopRawUndergroundFillerPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        return BOP_RAW_UNDERGROUND_FILLER_PATHS.contains(path);
+    }
+
+    /**
+     * Natural wild flora, foliage, vines, moss, giant flower petals, mushrooms, cobwebs,
+     * and crystal buds/clusters from Biomes O' Plenty (both 18.x release and newer backports).
+     */
+    public static boolean isBopWildFloraPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        if (BOP_WILD_FLORA_EXACT_PATHS.contains(path)) {
+            return true;
+        }
+        return path.endsWith("_leaves")
+                || path.endsWith("_sapling")
+                || path.endsWith("_grass")
+                || path.endsWith("_grass_plant")
+                || path.endsWith("_flower")
+                || path.endsWith("_wildflowers")
+                || path.endsWith("_lavender")
+                || path.endsWith("_petal_block")
+                || path.endsWith("_petals")
+                || path.endsWith("_bud")
+                || path.endsWith("_cluster")
+                || path.endsWith("_fumarole")
+                || path.endsWith("_vine")
+                || path.endsWith("_vines")
+                || path.endsWith("_moss")
+                || path.endsWith("_moss_plant")
+                || path.endsWith("_moss_carpet")
+                || path.endsWith("_tendons")
+                || path.endsWith("_tendons_strand")
+                || path.endsWith("_silk")
+                || path.endsWith("_silk_strand")
+                || path.endsWith("_cobweb")
+                || path.endsWith("_cobweb_strand")
+                || path.endsWith("_spines")
+                || path.endsWith("_bulb");
+    }
+
+    public static boolean isBopSoftPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        return BOP_SOFT_PATHS.contains(path);
+    }
+
+    public static boolean isBopAquaticPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        return BOP_AQUATIC_PATHS.contains(path);
+    }
+
     public static boolean looksLikeBuiltBlockPath(String path) {
         if (path == null) {
             return true;
@@ -788,7 +1016,7 @@ public final class DmzUltraFixHelpers {
                 || path.contains("concrete")
                 || path.contains("glass")
                 || path.contains("wool")
-                || path.contains("carpet")
+                || (path.contains("carpet") && !"glowing_moss_carpet".equals(path) && !"moss_carpet".equals(path))
                 || path.contains("lamp")
                 || path.contains("lantern")
                 || path.contains("chest")
@@ -796,6 +1024,15 @@ public final class DmzUltraFixHelpers {
                 || path.contains("table")
                 || path.contains("furnace")
                 || path.contains("bed")
-                || path.contains("farmland");
+                || path.contains("farmland")
+                || path.startsWith("potted_")
+                || path.startsWith("stripped_")
+                || path.startsWith("cut_")
+                || path.startsWith("smooth_")
+                || path.endsWith("_wood")
+                || path.endsWith("_shelf")
+                || path.endsWith("_sign")
+                || path.endsWith("_button")
+                || path.endsWith("_pressure_plate");
     }
 }

@@ -17,6 +17,6 @@ public final class DmzUltraFixMod {
                 DmzUltraFixConfig.SPEC,
                 "dmz_ultra_worldgen_fix-common.toml"
         );
-        LOGGER.info("[DMZ Ultra WorldGen Fix] Loaded compatibility patches for DMZ Ultra (Bleach Places + StructureGuard).");
+        LOGGER.info("[DMZ Ultra WorldGen Fix] Loaded compatibility patches for DMZ Ultra (Vanilla + Terralith + Biomes O' Plenty + StructureGuard).");
     }
 }

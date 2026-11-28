@@ -7,15 +7,16 @@
 
 > **Official Download (CurseForge):** https://www.curseforge.com/minecraft/mc-mods/dmz-ultra-worldgen-fix
 
-A universal Minecraft **Forge 1.20.1** worldgen compatibility fix (`modId: dmzultrafix`) for **DMZ Ultra (`0.5+`, `0.6.1`, and `0.7.0+`)**, **Terralith**, and modded terrain/flora modpacks.
+A universal Minecraft **Forge 1.20.1** worldgen compatibility fix (`modId: dmzultrafix`) for **DMZ Ultra (`0.5+`, `0.6.1`, and `0.7.0+`)**, **Vanilla**, **Terralith**, **Biomes O' Plenty (`18.x` release & `19.x+` backports)**, and modded terrain/flora modpacks.
 
 ---
 
 ## Why This Mod Exists
 
-When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Create**, **Quark**, **Croptopia**, or **The Great Outdoors**, two severe worldgen issues can occur:
-1. DMZ Ultra's structure site validators (`PlaceGround`, `QuincyChapel`, `FittedSites`, and `0.7.0+` `SchoolPlace`) treat Terralith persistent canopies (`persistent=true` leaves), Terralith surface blocks (basalt, calcite, blackstone, terracotta, dripstone), waterlogged aquatic plants, wide/slanted trees, and modded wild flora as "player-built blocks" — rejecting valid sites or stalling chunk surveys.
-2. DMZ Ultra's `StructureGuard` can treat natural underground worldgen replacements (caves, geodes, Ancient Cities, untagged modded ores, Create/Quark stones, DMZ planet stone) as damage to protected structures, overwriting terrain back to raw stone or spawning thousands of dropped items and XP orbs.
+When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Biomes O' Plenty**, **Create**, **Quark**, **Croptopia**, or **The Great Outdoors**, three worldgen issues can occur:
+1. DMZ Ultra's structure site validators (`PlaceGround`, `QuincyChapel`, `FittedSites`, and `0.7.0+` `SchoolPlace`) treat Terralith persistent canopies (`persistent=true` leaves), Terralith surface blocks (basalt, calcite, blackstone, terracotta, dripstone), Biomes O' Plenty natural ground/flora (`white_sand`, `black_sand`, `orange_sand`, `dried_salt`, `brimstone`, `origin_grass_block`, `glowing_moss_block`, `bramble`, `dead_branch`, `barley`, `cattail`, `reed`, `huge_clover_petal`, `maple_leaf_litter`, `thermal_calcite`, `orpiment`, `sphalerite`, etc.), waterlogged aquatic plants, and wide/slanted trees as "player-built blocks" — rejecting valid sites or stalling chunk surveys.
+2. DMZ Ultra's `Capsule Corp` biome tag (`#dmzultra:has_structure/capsule_corp`) only includes 7 vanilla biomes by default, making Capsule Corp much rarer when Terralith or Biomes O' Plenty occupy most of the Overworld.
+3. DMZ Ultra's `StructureGuard` can treat natural underground worldgen replacements (caves, geodes, Ancient Cities, untagged modded ores, Create/Quark stones, Biomes O' Plenty terrain, DMZ planet stone) as damage to protected structures, overwriting terrain back to raw stone or spawning thousands of dropped items and XP orbs.
 
 ---
 
@@ -24,15 +25,18 @@ When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Cr
 ### 1. Universal `DmzUltraFixMixinPlugin` (`0.5+` / `0.6.1` / `0.7.0+`)
 - Inspects available DMZ Ultra target classes at class-load time using `IMixinConfigPlugin`, so a **single universal JAR** works seamlessly across DMZ Ultra `0.5.x`, `0.6.1`, and `0.7.0+` (automatically skipping `SchoolPlaceMixin` on `0.6.1` and activating it on `0.7.0+`).
 
-### 2. Modded Terrain & Flora Recognition
+### 2. Modded Terrain & Flora Recognition (Vanilla + Terralith + Biomes O' Plenty)
 - **`PlaceGroundMixin`** (`[bleach.places]`: Karakura Town, Fake Karakura, Karakura High, Soul Society, Hueco Mundo)
 - **`QuincyChapelMixin`** (DMZ Ultra `0.6.1+`)
 - **`FittedSitesMixin`** (DMZ Ultra `0.6.1+`)
 - **`SchoolPlaceMixin`** (Tokyo Jujutsu High, DMZ Ultra `0.7.0+`)
-- Recognizes `#minecraft:leaves` (including `persistent=true` Terralith canopies), Terralith natural surface stones, wide/slanted tree branches and fallen logs, waterlogged aquatic plants, and modded wild flora/crops (never touching player farms or buildings).
+- Recognizes `#minecraft:leaves` (including `persistent=true` canopies), Terralith natural surface stones, **Biomes O' Plenty** natural surface blocks, sands, mosses, wild flora, brambles, dead branches, aquatic plants, and newer backport blocks (`pine`/`maple`/`empyreal`/`thermal_calcite`/`orpiment`/`sphalerite`), wide/slanted tree branches and fallen logs, while explicitly protecting player-built planks, slabs, stairs, shelves, signs, fences, doors, bricks, polished blocks, and farms.
 
-### 3. `StructureGuardMixin` Protection
-- Complements `StructureGuard.read()`, `same()`, `recordable()`, `accept()`, and `restore()` so underground filler, caves, geodes, Ancient Cities, Create/Quark stone variants, and untagged modded ores are never needlessly overwritten or dropped as loose items/XP — works on both new and existing worlds.
+### 3. Additive Optional Biome Tag for Capsule Corp (`v1.1.1`)
+- Bundles `data/dmzultra/tags/worldgen/biome/has_structure/capsule_corp.json` (`replace: false`, all entries `required: false`) adding 26 Overworld Biomes O' Plenty biomes and 20 Overworld Terralith biomes alongside vanilla biomes — completely ignored with zero errors when Terralith or Biomes O' Plenty is not installed.
+
+### 4. `StructureGuardMixin` Protection
+- Complements `StructureGuard.read()`, `same()`, `recordable()`, `accept()`, and `restore()` so underground filler, caves, geodes, Ancient Cities, Create/Quark stone variants, Biomes O' Plenty terrain, and untagged modded ores are never needlessly overwritten or dropped as loose items/XP — works on both new and existing worlds.
 
 ---
 
@@ -85,7 +89,7 @@ set DMZULTRA_070_JAR=path/to/dmzultra-0.7.0.jar
 python build.py
 ```
 
-Outputs `build/libs/dmz_ultra_worldgen_fix-1.1.0.jar`, verifies all Mixin hook signatures via `javap` on both `0.6.1` and `0.7.0+`, and runs `DmzUltraFixSelfTest` (76 assertions across both classpaths).
+Outputs `build/libs/dmz_ultra_worldgen_fix-1.1.1.jar`, verifies all Mixin hook signatures via `javap`, validates the optional `capsule_corp` biome tag, and runs `DmzUltraFixSelfTest` (135+ assertions).
 
 ---
 
