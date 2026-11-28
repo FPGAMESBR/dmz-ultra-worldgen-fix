@@ -28,9 +28,9 @@ When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Bi
 ### 2. Modded Terrain & Flora Recognition (Vanilla + Terralith + Biomes O' Plenty)
 - **`PlaceGroundMixin`** (`[bleach.places]`: Karakura Town, Fake Karakura, Karakura High, Soul Society, Hueco Mundo)
 - **`QuincyChapelMixin`** (DMZ Ultra `0.6.1+`)
-- **`FittedSitesMixin`** (DMZ Ultra `0.6.1+`)
+- **`FittedSitesMixin`** (DMZ Ultra `0.6.1+` — clears wild Terralith/BOP foliage inside the current chunk while preserving the structure's own decorative `persistent=true` courtyard trees and hedges in neighboring chunks, such as Capsule Corp's birch/oak/azalea trees)
 - **`SchoolPlaceMixin`** (Tokyo Jujutsu High, DMZ Ultra `0.7.0+`)
-- Recognizes `#minecraft:leaves` (including `persistent=true` canopies), Terralith natural surface stones, **Biomes O' Plenty** natural surface blocks, sands, mosses, wild flora, brambles, dead branches, aquatic plants, and newer backport blocks (`pine`/`maple`/`empyreal`/`thermal_calcite`/`orpiment`/`sphalerite`), wide/slanted tree branches and fallen logs, while explicitly protecting player-built planks, slabs, stairs, shelves, signs, fences, doors, bricks, polished blocks, and farms.
+- Recognizes `#minecraft:leaves` (including `persistent=true` canopies), Terralith natural surface stones, **Biomes O' Plenty** natural surface blocks, sands, mosses, wild flora, brambles, dead branches, leaf piles, aquatic plants, and newer backport blocks (`pine`/`maple`/`empyreal`/`thermal_calcite`/`orpiment`/`sphalerite`), **Alex's Mobs** natural wild blocks (`leafcutter_anthill`, `leafcutter_ant_chamber`, `sand_circle`, zero dependency), wide/slanted tree branches and fallen logs, while explicitly protecting player-built planks, slabs, stairs, shelves, signs, fences, doors, bricks, polished blocks, villages, and farms.
 
 ### 3. Additive Optional Biome Tag for Capsule Corp (`v1.1.1`)
 - Bundles `data/dmzultra/tags/worldgen/biome/has_structure/capsule_corp.json` (`replace: false`, all entries `required: false`) adding 26 Overworld Biomes O' Plenty biomes and 20 Overworld Terralith biomes alongside vanilla biomes — completely ignored with zero errors when Terralith or Biomes O' Plenty is not installed.

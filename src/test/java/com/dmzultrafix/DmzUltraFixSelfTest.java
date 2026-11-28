@@ -146,6 +146,17 @@ public final class DmzUltraFixSelfTest {
         assertTrue("bop aquatic huge_lily_pad", DmzUltraFixHelpers.isBopAquaticPath("huge_lily_pad"));
         assertTrue("bop aquatic sea_oats", DmzUltraFixHelpers.isBopAquaticPath("sea_oats"));
 
+        // 4c. Alex's Mobs natural worldgen blocks (zero-dep ID matching) vs crafted blocks
+        assertTrue("alexsmobs leafcutter_anthill", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("leafcutter_anthill"));
+        assertTrue("alexsmobs leafcutter_ant_chamber", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("leafcutter_ant_chamber"));
+        assertTrue("alexsmobs sand_circle", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("sand_circle"));
+        assertTrue("alexsmobs red_sand_circle", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("red_sand_circle"));
+        assertTrue("alexsmobs skunk_spray", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("skunk_spray"));
+        assertFalse("alexsmobs rejects transmutation_table", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("transmutation_table"));
+        assertFalse("alexsmobs rejects capsid", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("capsid"));
+        assertFalse("alexsmobs rejects purpur_planks", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("purpur_planks"));
+        assertFalse("alexsmobs rejects hummingbird_feeder", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("hummingbird_feeder"));
+
         // 5. Config defaults when ForgeConfigSpec is unbound (safe fallback)
         assertTrue("config placeGround default true", DmzUltraFixConfig.isPlaceGroundCompatEnabled());
         assertTrue("config persistentLeaves default true", DmzUltraFixConfig.isAcceptPersistentLeaves());

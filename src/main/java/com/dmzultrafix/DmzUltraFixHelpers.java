@@ -428,13 +428,21 @@ public final class DmzUltraFixHelpers {
     }
 
     public static boolean isExtendedNaturalGround(BlockState state) {
-        if (state == null || state.m_60795_() || state.m_155947_()) {
+        if (state == null || state.m_60795_()) {
             return false;
         }
         if (!DmzUltraFixConfig.isAcceptTerralithAndModdedGround()) {
             return false;
         }
         if (!state.m_60819_().m_76178_()) {
+            return false;
+        }
+        // Allow specific natural worldgen blocks that own a BlockEntity (e.g. Alex's Mobs leafcutter anthill)
+        ResourceLocation earlyId = blockId(state);
+        if (earlyId != null && "alexsmobs".equals(earlyId.m_135827_()) && isAlexsMobsNaturalBlockPath(earlyId.m_135815_())) {
+            return true;
+        }
+        if (state.m_155947_()) {
             return false;
         }
         Block block = state.m_60734_();
@@ -668,6 +676,9 @@ public final class DmzUltraFixHelpers {
         if ("biomesoplenty".equals(ns) && (isBopNaturalGroundPath(path) || isBopWildFloraPath(path))) {
             return true;
         }
+        if ("alexsmobs".equals(ns) && isAlexsMobsNaturalBlockPath(path)) {
+            return true;
+        }
         return isOreLikePath(path) || MODDED_NATURAL_STONES.contains(ns + ":" + path);
     }
 
@@ -730,6 +741,9 @@ public final class DmzUltraFixHelpers {
             return true;
         }
         if ("biomesoplenty".equals(ns) && (isBopNaturalGroundPath(path) || isBopWildFloraPath(path) || isBopSoftPath(path))) {
+            return true;
+        }
+        if ("alexsmobs".equals(ns) && isAlexsMobsNaturalBlockPath(path)) {
             return true;
         }
         if (MODDED_NATURAL_STONES.contains(ns + ":" + path) || isOreLikePath(path)) {
@@ -992,6 +1006,25 @@ public final class DmzUltraFixHelpers {
         return BOP_SOFT_PATHS.contains(path)
                 || path.endsWith("_leaf_pile")
                 || path.endsWith("_leaf_litter");
+    }
+
+    private static final Set<String> ALEXSMOBS_NATURAL_PATHS = Set.of(
+            "leafcutter_anthill",
+            "leafcutter_ant_chamber",
+            "sand_circle",
+            "red_sand_circle",
+            "skunk_spray"
+    );
+
+    /**
+     * Natural wild terrain blocks spawned by Alex's Mobs (zero hard dependency; matched by ID only).
+     * Excludes all player-crafted blocks (transmutation_table, capsid, purpur_planks, etc.).
+     */
+    public static boolean isAlexsMobsNaturalBlockPath(String path) {
+        if (path == null || looksLikeBuiltBlockPath(path)) {
+            return false;
+        }
+        return ALEXSMOBS_NATURAL_PATHS.contains(path);
     }
 
     public static boolean isBopAquaticPath(String path) {
