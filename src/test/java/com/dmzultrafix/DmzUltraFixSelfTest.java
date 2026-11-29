@@ -1,6 +1,7 @@
 package com.dmzultrafix;
 
 import com.dmzultrafix.mixin.DmzUltraFixMixinPlugin;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Automated unit tests for DmzUltraFixHelpers pure classification logic,
@@ -156,6 +157,20 @@ public final class DmzUltraFixSelfTest {
         assertFalse("alexsmobs rejects capsid", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("capsid"));
         assertFalse("alexsmobs rejects purpur_planks", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("purpur_planks"));
         assertFalse("alexsmobs rejects hummingbird_feeder", DmzUltraFixHelpers.isAlexsMobsNaturalBlockPath("hummingbird_feeder"));
+
+        // 4d. SchoolPlace.worldsOwn BlockEntity ID checks (DMZ Ultra 0.7.0 ALPHA+)
+        assertTrue("worldsOwn accepts alexsmobs:leafcutter_anthill",
+                DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntityId(new ResourceLocation("alexsmobs", "leafcutter_anthill")));
+        assertTrue("worldsOwn accepts alexsmobs:leafcutter_ant_chamber",
+                DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntityId(new ResourceLocation("alexsmobs", "leafcutter_ant_chamber")));
+        assertFalse("worldsOwn rejects minecraft:chest",
+                DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntityId(new ResourceLocation("minecraft", "chest")));
+        assertFalse("worldsOwn rejects alexsmobs:capsid",
+                DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntityId(new ResourceLocation("alexsmobs", "capsid")));
+        assertFalse("worldsOwn rejects dragonminez:dragon_ball",
+                DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntityId(new ResourceLocation("dragonminez", "dragon_ball")));
+        assertFalse("worldsOwn null safe", DmzUltraFixHelpers.isExtendedWorldsOwnBlockEntity(null));
+        assertFalse("unstrippedLog null safe", DmzUltraFixHelpers.isUnstrippedNaturalLog(null));
 
         // 5. Config defaults when ForgeConfigSpec is unbound (safe fallback)
         assertTrue("config placeGround default true", DmzUltraFixConfig.isPlaceGroundCompatEnabled());

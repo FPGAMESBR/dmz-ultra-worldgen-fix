@@ -29,7 +29,7 @@ When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Bi
 - **`PlaceGroundMixin`** (`[bleach.places]`: Karakura Town, Fake Karakura, Karakura High, Soul Society, Hueco Mundo)
 - **`QuincyChapelMixin`** (DMZ Ultra `0.6.1+`)
 - **`FittedSitesMixin`** (DMZ Ultra `0.6.1+` — clears wild Terralith/BOP foliage inside the current chunk while preserving the structure's own decorative `persistent=true` courtyard trees and hedges in neighboring chunks, such as Capsule Corp's birch/oak/azalea trees)
-- **`SchoolPlaceMixin`** (Tokyo Jujutsu High, DMZ Ultra `0.7.0+`)
+- **`SchoolPlaceMixin`** (Tokyo Jujutsu High, DMZ Ultra `0.7.0 ALPHA+` — expands `vegetation`, `soft`, `liquid`, `natural`, `worldsOwn` for wild Alex's Mobs anthill BlockEntities, and `growth` for slanted Terralith & dead BOP trees)
 - Recognizes `#minecraft:leaves` (including `persistent=true` canopies), Terralith natural surface stones, **Biomes O' Plenty** natural surface blocks, sands, mosses, wild flora, brambles, dead branches, leaf piles, aquatic plants, and newer backport blocks (`pine`/`maple`/`empyreal`/`thermal_calcite`/`orpiment`/`sphalerite`), **Alex's Mobs** natural wild blocks (`leafcutter_anthill`, `leafcutter_ant_chamber`, `sand_circle`, zero dependency), wide/slanted tree branches and fallen logs, while explicitly protecting player-built planks, slabs, stairs, shelves, signs, fences, doors, bricks, polished blocks, villages, and farms.
 
 ### 3. Additive Optional Biome Tag for Capsule Corp (`v1.1.1`)
@@ -71,7 +71,7 @@ When running **DMZ Ultra** alongside worldgen overhauls like **Terralith**, **Bi
 
 - **Minecraft:** `1.20.1`
 - **Mod Loader:** Forge `47+`
-- **Required Mod:** DMZ Ultra (`0.5+` — tested and verified on `0.6.1` and `0.7.0 PREALPHA`)
+- **Required Mod:** DMZ Ultra (`0.5+` — tested and verified on `0.6.1`, `0.6.2`, and `0.7.0 ALPHA`)
 - **Side:** Server & Client (safe to add or remove anytime; does not add blocks, items, or entities)
 
 ---
@@ -89,7 +89,7 @@ set DMZULTRA_070_JAR=path/to/dmzultra-0.7.0.jar
 python build.py
 ```
 
-Outputs `build/libs/dmz_ultra_worldgen_fix-1.1.1.jar`, verifies all Mixin hook signatures via `javap`, validates the optional `capsule_corp` biome tag, and runs `DmzUltraFixSelfTest` (135+ assertions).
+Outputs `build/libs/dmz_ultra_worldgen_fix-1.1.2.jar`, verifies all Mixin hook signatures via `javap`, validates the optional `capsule_corp` biome tag, and runs `DmzUltraFixSelfTest` (150+ assertions) against both DMZ Ultra `0.6.x` and `0.7.0 ALPHA`.
 
 ---
 

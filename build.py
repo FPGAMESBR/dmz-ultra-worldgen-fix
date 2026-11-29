@@ -59,8 +59,11 @@ MODS_DIR = os.environ.get(
 JAR_ULTRA_061 = find_mod_jar(MODS_DIR, "dmzultra-*.jar", "DMZULTRA_JAR", required=True)
 JAR_ULTRA_070 = os.environ.get("DMZULTRA_070_JAR")
 if not JAR_ULTRA_070:
-    default_070 = os.path.join(HOME, "Desktop", "dmzultra-0.7.0 PREALPHA.jar")
-    JAR_ULTRA_070 = default_070 if os.path.exists(default_070) else None
+    for cand_name in ("dmzultra-0.7.0 ALPHA.jar", "dmzultra-0.7.0 PREALPHA.jar", "dmzultra-0.7.0.jar"):
+        cand = os.path.join(HOME, "Desktop", cand_name)
+        if os.path.exists(cand):
+            JAR_ULTRA_070 = cand
+            break
 
 
 def collect_base_classpath():
@@ -81,6 +84,12 @@ def collect_base_classpath():
         os.path.join("it", "unimi", "dsi", "fastutil", "*", "*.jar"),
         os.path.join("org", "slf4j", "slf4j-api", "*", "*.jar"),
         os.path.join("com", "google", "guava", "guava", "31.1-jre", "*.jar"),
+        os.path.join("com", "google", "code", "gson", "gson", "*", "*.jar"),
+        os.path.join("org", "joml", "joml", "*", "*.jar"),
+        os.path.join("org", "apache", "commons", "*", "*", "*.jar"),
+        os.path.join("commons-io", "commons-io", "*", "*.jar"),
+        os.path.join("com", "mojang", "authlib", "*", "*.jar"),
+        os.path.join("io", "netty", "*", "*", "*.jar"),
         os.path.join("org", "apache", "logging", "log4j", "*", "*", "*.jar"),
         os.path.join("org", "ow2", "asm", "*", "9.7*", "*.jar"),
         os.path.join("cpw", "mods", "modlauncher", "*", "*.jar"),
@@ -106,7 +115,7 @@ def compile_main(cp):
             if f.endswith(".java"):
                 srcs.append(os.path.join(root, f))
     cmd = [JAVAC, "--release", "17", "-Xlint:deprecation", "-proc:none", "-cp", os.pathsep.join(cp), "-d", out_dir] + srcs
-    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.1)...")
+    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.2)...")
     r = subprocess.run(cmd, capture_output=True, text=True, creationflags=CNW)
     if r.stdout:
         print(r.stdout)
@@ -121,14 +130,14 @@ def compile_main(cp):
 def package_jar(classes_dir):
     libs_dir = os.path.join(PROJ, "build", "libs")
     os.makedirs(libs_dir, exist_ok=True)
-    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.1.jar")
+    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.2.jar")
     manifest = (
         "Manifest-Version: 1.0\r\n"
         "Specification-Title: dmzultrafix\r\n"
         "Specification-Vendor: FPGAMESBR\r\n"
         "Specification-Version: 1\r\n"
         "Implementation-Title: DMZ Ultra WorldGen Fix\r\n"
-        "Implementation-Version: 1.1.1\r\n"
+        "Implementation-Version: 1.1.2\r\n"
         "Implementation-Vendor: FPGAMESBR\r\n"
         "MixinConfigs: dmzultrafix.mixins.json\r\n"
         "Created-By: 17 (Oracle Corporation)\r\n"
@@ -165,7 +174,7 @@ def verify_jar_structure_and_targets(jar_path):
         names = set(zf.namelist())
         mx = json.loads(zf.read("dmzultrafix.mixins.json").decode("utf-8"))
         toml = zf.read("META-INF/mods.toml").decode("utf-8")
-        assert 'version="1.1.1"' in toml
+        assert 'version="1.1.2"' in toml
         assert 'versionRange="[0.5,)"' in toml
         assert mx["plugin"] == "com.dmzultrafix.mixin.DmzUltraFixMixinPlugin"
         assert (mx["plugin"].replace(".", "/") + ".class") in names
@@ -211,12 +220,14 @@ def verify_jar_structure_and_targets(jar_path):
             "private static boolean soft(net.minecraft.world.level.block.state.BlockState);",
             "private static boolean liquid(net.minecraft.world.level.block.state.BlockState);",
             "private static boolean natural(net.minecraft.world.level.block.state.BlockState);",
+            "private static boolean worldsOwn(net.minecraft.world.level.block.entity.BlockEntity);",
+            "private static boolean growth(net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);",
         ]
     }
 
-    targets = [("DMZ Ultra 0.6.1", JAR_ULTRA_061, False)]
+    targets = [("DMZ Ultra 0.6.x", JAR_ULTRA_061, False)]
     if JAR_ULTRA_070 and os.path.exists(JAR_ULTRA_070):
-        targets.append(("DMZ Ultra 0.7.0+", JAR_ULTRA_070, True))
+        targets.append(("DMZ Ultra 0.7.0 ALPHA+", JAR_ULTRA_070, True))
 
     for label, target_jar, check_school in targets:
         for fqcn, sigs in common_checks.items():
@@ -272,4 +283,4 @@ if __name__ == "__main__":
     jar = package_jar(classes)
     verify_jar_structure_and_targets(jar)
     run_tests(base_cp, jar)
-    print("\nv1.1.1 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")
+    print("\nv1.1.2 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")

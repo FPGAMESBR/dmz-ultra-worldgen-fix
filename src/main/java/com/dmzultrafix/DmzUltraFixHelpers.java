@@ -36,6 +36,8 @@ import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.TallSeagrassBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.WaterlilyBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.Tags;
 
@@ -1025,6 +1027,49 @@ public final class DmzUltraFixHelpers {
             return false;
         }
         return ALEXSMOBS_NATURAL_PATHS.contains(path);
+    }
+
+    /**
+     * Checks whether a BlockEntity belongs to a natural wild worldgen block (such as
+     * alexsmobs:leafcutter_anthill) that DMZ Ultra 0.7.0+'s SchoolPlace.worldsOwn()
+     * should treat as wild worldgen rather than a player-owned container/machine.
+     */
+    public static boolean isExtendedWorldsOwnBlockEntity(BlockEntity be) {
+        if (be == null || !DmzUltraFixConfig.isAcceptTerralithAndModdedGround()) {
+            return false;
+        }
+        ResourceLocation beId = BlockEntityType.m_58954_(be.m_58903_());
+        if (isExtendedWorldsOwnBlockEntityId(beId)) {
+            return true;
+        }
+        BlockState state = be.m_58900_();
+        return isExtendedWorldsOwnBlockEntityId(blockId(state));
+    }
+
+    public static boolean isExtendedWorldsOwnBlockEntityId(ResourceLocation id) {
+        if (id == null) {
+            return false;
+        }
+        return "alexsmobs".equals(id.m_135827_()) && isAlexsMobsNaturalBlockPath(id.m_135815_());
+    }
+
+    /**
+     * Guard for SchoolPlace.growth() ensuring extended tree trunk checks only run on
+     * unstripped natural logs (never stripped logs, planks, or built wood blocks).
+     */
+    public static boolean isUnstrippedNaturalLog(BlockState state) {
+        if (state == null || state.m_60795_() || state.m_155947_()) {
+            return false;
+        }
+        if (!state.m_204336_(BlockTags.f_13106_)) {
+            return false;
+        }
+        ResourceLocation id = blockId(state);
+        if (id == null) {
+            return false;
+        }
+        String path = id.m_135815_();
+        return !path.startsWith("stripped_") && !looksLikeBuiltBlockPath(path);
     }
 
     public static boolean isBopAquaticPath(String path) {
