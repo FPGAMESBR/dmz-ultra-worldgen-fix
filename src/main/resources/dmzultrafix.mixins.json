@@ -9,7 +9,8 @@
     "StructureGuardMixin",
     "FittedSitesMixin",
     "QuincyChapelMixin",
-    "SchoolPlaceMixin"
+    "SchoolPlaceMixin",
+    "NoiseBasedChunkGeneratorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

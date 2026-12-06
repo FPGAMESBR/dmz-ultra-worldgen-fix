@@ -184,6 +184,38 @@ public final class DmzUltraFixSelfTest {
         assertTrue("config fixJjkSchool default true", DmzUltraFixConfig.isFixJjkSchoolPlaceCompat());
         assertTrue("config fixQuincyChapel default true", DmzUltraFixConfig.isFixQuincyChapelCompat());
         assertTrue("config fixFittedSites default true", DmzUltraFixConfig.isFixFittedSitesCompat());
+        assertTrue("config cacheBaseHeight default true", DmzUltraFixConfig.isCacheChunkGeneratorBaseHeight());
+
+        // 5b. DragonMineZ: Terra (dbplains) giant bamboo trunk & ChunkGeneratorBaseHeightCache checks
+        assertTrue("dbplains bamboo_block trunk", DmzUltraFixHelpers.isDbTerraBambooTrunkPath("bamboo_block"));
+        assertTrue("dbplains stripped_bamboo_block trunk", DmzUltraFixHelpers.isDbTerraBambooTrunkPath("stripped_bamboo_block"));
+        assertFalse("dbplains rejects bamboo_planks", DmzUltraFixHelpers.isDbTerraBambooTrunkPath("bamboo_planks"));
+        assertFalse("dbTerraBamboo null safe", DmzUltraFixHelpers.isDbTerraBambooTrunk(null));
+
+        ChunkGeneratorBaseHeightCache.clearThreadLocal();
+        Object genA = new Object();
+        Object genB = new Object();
+        Object rsA = new Object();
+        Object rsB = new Object();
+        assertTrue("baseHeightCache initial miss",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, -64, 384, 120, -340, 2) == Integer.MIN_VALUE);
+        ChunkGeneratorBaseHeightCache.put(genA, rsA, -64, 384, 120, -340, 2, 74);
+        assertTrue("baseHeightCache exact hit",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, -64, 384, 120, -340, 2) == 74);
+        assertTrue("baseHeightCache isolates heightmapKind",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, -64, 384, 120, -340, 0) == Integer.MIN_VALUE);
+        assertTrue("baseHeightCache isolates negative coords",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, -64, 384, -120, 340, 2) == Integer.MIN_VALUE);
+        assertTrue("baseHeightCache isolates randomState",
+                ChunkGeneratorBaseHeightCache.get(genA, rsB, -64, 384, 120, -340, 2) == Integer.MIN_VALUE);
+        assertTrue("baseHeightCache isolates generator",
+                ChunkGeneratorBaseHeightCache.get(genB, rsA, -64, 384, 120, -340, 2) == Integer.MIN_VALUE);
+        assertTrue("baseHeightCache isolates minY",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, 0, 256, 120, -340, 2) == Integer.MIN_VALUE);
+        ChunkGeneratorBaseHeightCache.put(genA, rsA, -64, 384, -5000, 9000, 3, 63);
+        assertTrue("baseHeightCache negative coord hit",
+                ChunkGeneratorBaseHeightCache.get(genA, rsA, -64, 384, -5000, 9000, 3) == 63);
+        ChunkGeneratorBaseHeightCache.clearThreadLocal();
 
         // 6. Null safety on BlockState helpers
         assertFalse("null naturalLeaves", DmzUltraFixHelpers.isExtendedNaturalLeaves(null));

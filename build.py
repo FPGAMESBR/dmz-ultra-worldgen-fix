@@ -115,7 +115,7 @@ def compile_main(cp):
             if f.endswith(".java"):
                 srcs.append(os.path.join(root, f))
     cmd = [JAVAC, "--release", "17", "-Xlint:deprecation", "-proc:none", "-cp", os.pathsep.join(cp), "-d", out_dir] + srcs
-    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.2)...")
+    print(f"[1/5] Compiling {len(srcs)} main sources (v1.1.3)...")
     r = subprocess.run(cmd, capture_output=True, text=True, creationflags=CNW)
     if r.stdout:
         print(r.stdout)
@@ -130,14 +130,14 @@ def compile_main(cp):
 def package_jar(classes_dir):
     libs_dir = os.path.join(PROJ, "build", "libs")
     os.makedirs(libs_dir, exist_ok=True)
-    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.2.jar")
+    jar_path = os.path.join(libs_dir, "dmz_ultra_worldgen_fix-1.1.3.jar")
     manifest = (
         "Manifest-Version: 1.0\r\n"
         "Specification-Title: dmzultrafix\r\n"
         "Specification-Vendor: FPGAMESBR\r\n"
         "Specification-Version: 1\r\n"
         "Implementation-Title: DMZ Ultra WorldGen Fix\r\n"
-        "Implementation-Version: 1.1.2\r\n"
+        "Implementation-Version: 1.1.3\r\n"
         "Implementation-Vendor: FPGAMESBR\r\n"
         "MixinConfigs: dmzultrafix.mixins.json\r\n"
         "Created-By: 17 (Oracle Corporation)\r\n"
@@ -174,7 +174,7 @@ def verify_jar_structure_and_targets(jar_path):
         names = set(zf.namelist())
         mx = json.loads(zf.read("dmzultrafix.mixins.json").decode("utf-8"))
         toml = zf.read("META-INF/mods.toml").decode("utf-8")
-        assert 'version="1.1.2"' in toml
+        assert 'version="1.1.3"' in toml
         assert 'versionRange="[0.5,)"' in toml
         assert mx["plugin"] == "com.dmzultrafix.mixin.DmzUltraFixMixinPlugin"
         assert (mx["plugin"].replace(".", "/") + ".class") in names
@@ -225,9 +225,13 @@ def verify_jar_structure_and_targets(jar_path):
         ]
     }
 
-    targets = [("DMZ Ultra 0.6.x", JAR_ULTRA_061, False)]
-    if JAR_ULTRA_070 and os.path.exists(JAR_ULTRA_070):
-        targets.append(("DMZ Ultra 0.7.0 ALPHA+", JAR_ULTRA_070, True))
+    def has_school_place(jar_file: str) -> bool:
+        with zipfile.ZipFile(jar_file) as zf_u:
+            return "com/dmzultra/jjk/school/place/SchoolPlace.class" in zf_u.namelist()
+
+    targets = [("DMZ Ultra (installed)", JAR_ULTRA_061, has_school_place(JAR_ULTRA_061))]
+    if JAR_ULTRA_070 and os.path.exists(JAR_ULTRA_070) and os.path.abspath(JAR_ULTRA_070) != os.path.abspath(JAR_ULTRA_061):
+        targets.append(("DMZ Ultra 0.7.0", JAR_ULTRA_070, has_school_place(JAR_ULTRA_070)))
 
     for label, target_jar, check_school in targets:
         for fqcn, sigs in common_checks.items():
@@ -259,9 +263,13 @@ def run_tests(base_cp, jar_path):
         print(r1.stdout, r1.stderr)
         raise RuntimeError("Test compilation failed!")
 
-    modes = [("0.6.1", JAR_ULTRA_061)]
-    if JAR_ULTRA_070 and os.path.exists(JAR_ULTRA_070):
-        modes.append(("0.7.0", JAR_ULTRA_070))
+    def detect_mode(jar_file: str) -> str:
+        with zipfile.ZipFile(jar_file) as zf_u:
+            return "0.7.0" if "com/dmzultra/jjk/school/place/SchoolPlace.class" in zf_u.namelist() else "0.6.1"
+
+    modes = [(detect_mode(JAR_ULTRA_061), JAR_ULTRA_061)]
+    if JAR_ULTRA_070 and os.path.exists(JAR_ULTRA_070) and os.path.abspath(JAR_ULTRA_070) != os.path.abspath(JAR_ULTRA_061):
+        modes.append((detect_mode(JAR_ULTRA_070), JAR_ULTRA_070))
 
     print(f"[5/5] Running unit tests ({', '.join(m for m, _ in modes)})...")
     for mode, ultra_jar in modes:
@@ -283,4 +291,4 @@ if __name__ == "__main__":
     jar = package_jar(classes)
     verify_jar_structure_and_targets(jar)
     run_tests(base_cp, jar)
-    print("\nv1.1.2 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")
+    print("\nv1.1.3 BUILD + BYTECODE VERIFICATION + SELF-TESTS: 100% GREEN!")

@@ -19,6 +19,8 @@ public final class DmzUltraFixConfig {
     public static final ForgeConfigSpec.BooleanValue FIX_QUINCY_CHAPEL_COMPAT;
     public static final ForgeConfigSpec.BooleanValue FIX_FITTED_SITES_COMPAT;
 
+    public static final ForgeConfigSpec.BooleanValue CACHE_CHUNK_GENERATOR_BASE_HEIGHT;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -87,6 +89,17 @@ public final class DmzUltraFixConfig {
 
         builder.pop();
 
+        builder.comment(
+                "Worldgen performance optimizations for heavy terrain mods (DragonMineZ: Terra / dbplains, Terralith, BOP)",
+                "during DMZ Ultra site surveys (PlaceBuilder, SchoolPlace, etc.)."
+        ).push("PerformanceFix");
+
+        CACHE_CHUNK_GENERATOR_BASE_HEIGHT = builder
+                .comment("Cache pure NoiseBasedChunkGenerator base-height lookups per thread to avoid redundant density-function evaluations.")
+                .define("cacheChunkGeneratorBaseHeight", true);
+
+        builder.pop();
+
         SPEC = builder.build();
     }
 
@@ -135,6 +148,10 @@ public final class DmzUltraFixConfig {
 
     public static boolean isFixFittedSitesCompat() {
         return isPlaceGroundCompatEnabled() && safeGet(FIX_FITTED_SITES_COMPAT, true);
+    }
+
+    public static boolean isCacheChunkGeneratorBaseHeight() {
+        return safeGet(CACHE_CHUNK_GENERATOR_BASE_HEIGHT, true);
     }
 
     private static boolean safeGet(ForgeConfigSpec.BooleanValue value, boolean fallback) {

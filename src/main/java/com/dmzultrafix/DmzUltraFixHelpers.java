@@ -83,6 +83,9 @@ public final class DmzUltraFixHelpers {
             "mycelium",
             "snow_block",
             "powder_snow",
+            "ice",
+            "packed_ice",
+            "blue_ice",
             "magma_block",
             "netherrack",
             "soul_sand",
@@ -175,7 +178,10 @@ public final class DmzUltraFixHelpers {
             "red_sandstone",
             "netherrack",
             "end_stone",
-            "snow_block"
+            "snow_block",
+            "ice",
+            "packed_ice",
+            "blue_ice"
     );
 
     /**
@@ -528,18 +534,23 @@ public final class DmzUltraFixHelpers {
         if (id != null && isHollowLogPath(id.m_135815_())) {
             return true;
         }
+        boolean isBambooTrunk = isDbTerraBambooTrunk(here);
         // Fast O(1) path: horizontal fallen logs / Terralith branches with no player build blocks nearby
-        if (here.m_61138_(RotatedPillarBlock.f_55923_)) {
+        if (!isBambooTrunk && here.m_61138_(RotatedPillarBlock.f_55923_)) {
             Direction.Axis axis = here.m_61143_(RotatedPillarBlock.f_55923_);
             if (axis != Direction.Axis.Y && !hasNearbyPlayerBuildBlock(level, pos, 2)) {
                 return true;
             }
         }
-        // Climb up vertical log column up to 40 blocks like PlaceGround.tree()
+        // Climb up vertical log/bamboo-trunk column up to 40 blocks like PlaceGround.tree()
         BlockPos.MutableBlockPos top = pos.m_122032_();
         for (int i = 0; i < 40; i++) {
             BlockPos above = top.m_7494_();
-            if (!level.m_46749_(above) || !level.m_8055_(above).m_204336_(BlockTags.f_13106_)) {
+            if (!level.m_46749_(above)) {
+                break;
+            }
+            BlockState aboveState = level.m_8055_(above);
+            if (!aboveState.m_204336_(BlockTags.f_13106_) && !isDbTerraBambooTrunk(aboveState)) {
                 break;
             }
             top.m_122173_(Direction.UP);
@@ -1054,21 +1065,41 @@ public final class DmzUltraFixHelpers {
     }
 
     /**
-     * Guard for SchoolPlace.growth() ensuring extended tree trunk checks only run on
-     * unstripped natural logs (never stripped logs, planks, or built wood blocks).
+     * Recognizes DragonMineZ: Terra (dbplains) giant bamboo tree trunks
+     * (minecraft:bamboo_block and minecraft:stripped_bamboo_block), which are not in #minecraft:logs.
      */
-    public static boolean isUnstrippedNaturalLog(BlockState state) {
+    public static boolean isDbTerraBambooTrunk(BlockState state) {
         if (state == null || state.m_60795_() || state.m_155947_()) {
             return false;
         }
-        if (!state.m_204336_(BlockTags.f_13106_)) {
+        ResourceLocation id = blockId(state);
+        return id != null && "minecraft".equals(id.m_135827_()) && isDbTerraBambooTrunkPath(id.m_135815_());
+    }
+
+    public static boolean isDbTerraBambooTrunkPath(String path) {
+        return "bamboo_block".equals(path) || "stripped_bamboo_block".equals(path);
+    }
+
+    /**
+     * Guard for SchoolPlace.growth() ensuring extended tree trunk checks only run on
+     * unstripped natural logs or unstripped bamboo tree trunks (never planks or built wood blocks).
+     */
+    public static boolean isUnstrippedNaturalLog(BlockState state) {
+        if (state == null || state.m_60795_() || state.m_155947_()) {
             return false;
         }
         ResourceLocation id = blockId(state);
         if (id == null) {
             return false;
         }
+        String ns = id.m_135827_();
         String path = id.m_135815_();
+        if ("minecraft".equals(ns) && "bamboo_block".equals(path)) {
+            return true;
+        }
+        if (!state.m_204336_(BlockTags.f_13106_)) {
+            return false;
+        }
         return !path.startsWith("stripped_") && !looksLikeBuiltBlockPath(path);
     }
 

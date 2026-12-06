@@ -17,6 +17,6 @@ public final class DmzUltraFixMod {
                 DmzUltraFixConfig.SPEC,
                 "dmz_ultra_worldgen_fix-common.toml"
         );
-        LOGGER.info("[DMZ Ultra WorldGen Fix] Loaded compatibility patches for DMZ Ultra (Vanilla + Terralith + Biomes O' Plenty + StructureGuard).");
+        LOGGER.info("[DMZ Ultra WorldGen Fix] Loaded compatibility & performance patches for DMZ Ultra (Vanilla + DragonMineZ: Terra + Terralith + Biomes O' Plenty + StructureGuard).");
     }
 }
